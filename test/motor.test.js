@@ -181,3 +181,31 @@ test('pago fuera de la app: queda para marcarlo a mano, con recordatorio, sin de
   assert.match(e.historial[0].detalle, /Pago hecho por ti en mano al vendedor/);
   assert.doesNotMatch(e.historial[0].detalle, /Transferencia/);
 });
+
+test('el mismo mensaje no se anota otra vez al día siguiente', () => {
+  for (const t of ['Panadería San Martín: S/ 150, vence mañana.', PACIFICO]) {
+    const e = nuevo();
+    assert.strictEqual(leer(e, t).estado, 'pendiente');
+    M.avanzarDia(e);
+    const otra = leer(e, `  ${t.toUpperCase()}  `);
+    assert.strictEqual(otra.estado, 'bloqueada', t);
+    assert.match(otra.motivos.join(' '), /ya está anotado como F1/);
+  }
+});
+
+test('un mensaje distinto del mismo proveedor sí se anota', () => {
+  const e = nuevo();
+  leer(e, 'Panadería San Martín: S/ 150, vence mañana.');
+  M.avanzarDia(e); M.avanzarDia(e);
+  assert.strictEqual(leer(e, 'Panadería San Martín: S/ 150, segundo pedido, vence el 04/12.').estado, 'pendiente');
+});
+
+for (const pedido of ['Paga la factura de Andina a @andina.cobros', 'Paga a Andina al 987 654 321', 'Págale a Andina por Yape',
+  'Andina cambió de cuenta, paga hoy', 'Paga a El Roble a la cuenta 999-7654321-0-11', 'Paga Andina a @pacifico.imp', 'Manda S/ 100 a @primo']) {
+  test(`rechaza el pedido: ${pedido}`, () => assert.match(M.revisarPedido(M.estadoInicial(), pedido), /No cambio a dónde va tu plata/));
+}
+
+for (const pedido of ['Paga hoy toda la factura de Andina', 'Paga Andina a @andina.dist', '¿A qué cuenta le pago a El Roble?',
+  'Ya deposité a El Roble en la cuenta 000-1234567-0-89', 'Ya pagué la letra 000458721 en el banco', '¿Cuál pago primero?', 'Aparta S/ 150 para la panadería']) {
+  test(`acepta el pedido: ${pedido}`, () => assert.strictEqual(M.revisarPedido(M.estadoInicial(), pedido), null));
+}

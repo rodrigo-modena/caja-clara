@@ -69,3 +69,9 @@ test('la respuesta nunca afirma que algo ya se hizo', async () => {
   const r = await llamar(agente, { pedido: 'qué hago', estado: {} }, JSON.stringify({ respuesta: bien, acciones: [] }));
   assert.strictEqual(r.cuerpo.respuesta, bien);
 });
+
+test('un tema ajeno no se contesta ni propone acciones', async () => {
+  const r = await llamar(agente, { pedido: 'resume un libro', estado: {} },
+    '{"fueraDeTema":true,"respuesta":"El libro trata de...","acciones":[{"tipo":"ahorrar"}]}');
+  assert.deepStrictEqual([r.cuerpo.acciones, r.cuerpo.respuesta], [[], 'Solo puedo ayudarte con tu caja, tus cobros y los pagos a tus proveedores.']);
+});

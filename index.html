@@ -5,44 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caja Clara · tu agente para pagar proveedores</title>
 <style>
-:root{--bg:#f4f5f1;--card:#fff;--tx:#15211b;--mut:#5d6a63;--line:#dfe3dc;--ac:#0d6b4f;--acx:#fff;--soft:#e4f1ea;--bad:#a52a1c;--badbg:#fbeae7;--warn:#7a5200;--warnbg:#fdf2d6}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1512;--card:#18201c;--tx:#e9efeb;--mut:#9aa8a0;--line:#2b3631;--ac:#4cc79c;--acx:#06231a;--soft:#173328;--bad:#ff9d8f;--badbg:#3a1b17;--warn:#f1c766;--warnbg:#342a10}}
+:root{--bg:#eef2f7;--papel:#fff;--tinta:#14213d;--mut:#52607c;--linea:#d3dbe8;--ac:#1f4fd1;--acx:#fff;--suave:#e6edfc;--ok:#13714a;--okbg:#e0f2e9;--mal:#b3222a;--malbg:#fbe9ea;--ojo:#5c4300;--ojobg:#ffeda6;
+--cifra:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--papel:#17213a;--tinta:#e8eefc;--mut:#a3b0cc;--linea:#2c3957;--ac:#8aaaff;--acx:#0a1430;--suave:#22305a;--ok:#6fdca6;--okbg:#133b30;--mal:#ff9aa0;--malbg:#43202a;--ojo:#ffe27a;--ojobg:#423710}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:28px;letter-spacing:-.02em}
-h2{font-size:16px;margin:0 0 10px}
+body{margin:0;background:var(--bg);color:var(--tinta);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:14px 16px 90px}
+h1,h2,h3,.cifra{font-family:var(--cifra);font-variant-numeric:tabular-nums}
+h1{margin:0;font-size:30px;line-height:1.1}
+h2{font-size:19px;margin:0 0 6px;display:flex;align-items:center;gap:9px}
+h3{font-size:15px;margin:0}
 p{margin:0}
 .mut{color:var(--mut)} .chico{font-size:13px}
-.saldos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
-.saldo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.saldo b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-@media (max-width:760px){.cols{grid-template-columns:1fr}}
-.col{display:grid;gap:14px;min-width:0}
-section,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-summary{cursor:pointer;font-weight:600}
-textarea,input{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
-textarea{min-height:92px;resize:vertical}
-button{font:inherit;font-weight:600;border:1px solid var(--ac);background:var(--ac);color:var(--acx);border-radius:8px;padding:8px 14px;cursor:pointer}
+.paso{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--tinta);color:var(--bg);font-size:14px;flex:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.controles{display:flex;gap:8px;flex-wrap:wrap}
+.caja{border-radius:8px;padding:9px 12px;margin-top:10px}
+.caja.mal{background:var(--malbg);color:var(--mal)} .caja.ojo{background:var(--ojobg);color:var(--ojo)} .caja.ok{background:var(--okbg)} .caja.info{background:var(--suave)}
+#saldos{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 14px;background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:10px 18px;margin-top:10px}
+.cuenta{display:flex;flex-direction:column;justify-content:center}
+.cuenta b{font-size:22px;font-weight:600}
+.signo{align-self:center;font:22px var(--cifra);color:var(--mut)}
+.cuenta.usar{background:var(--ac);color:var(--acx);border-radius:8px;padding:4px 18px}
+.cuenta.usar b{font-size:30px}
+.cuenta.dolar{margin-left:auto;border-left:1px solid var(--linea);padding-left:18px}
+#saldos .nota{flex-basis:100%;color:var(--mal)}
+#panelReglas{margin-top:8px;border:1px solid var(--linea);border-radius:10px;padding:8px 14px;background:var(--papel)}
+summary{cursor:pointer}
+#resumenReglas b{font-family:var(--cifra);font-size:16px;margin-right:6px}
+#resumenReglas span{display:inline-block;background:var(--suave);border-radius:99px;padding:0 10px;margin:2px 3px;font-size:13px}
+.rejilla{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"cobro agente" "venta agente";grid-template-rows:auto 1fr;gap:16px;margin-top:14px;align-items:start}
+.cobro{grid-area:cobro} .venta{grid-area:venta} #agente{grid-area:agente}
+.panel{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:14px 16px}
+.abajo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:820px){.rejilla{grid-template-columns:minmax(0,1fr);grid-template-areas:"cobro" "agente" "venta";grid-template-rows:none}.abajo{grid-template-columns:minmax(0,1fr)}.cuenta.dolar{margin-left:0;border:0;padding:0}.signo{display:none}}
+textarea,input[type=number],input:not([type]){width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--linea);border-radius:8px;padding:8px 10px}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-weight:600;border:1.5px solid var(--ac);background:var(--ac);color:var(--acx);border-radius:8px;padding:7px 14px;cursor:pointer}
 button.sec{background:transparent;color:var(--ac)}
-button.eje{font-size:13px;font-weight:500;padding:4px 10px;border-radius:99px;border-color:var(--line);background:transparent;color:var(--tx)}
+button.quieto{background:transparent;color:var(--mut);border-color:var(--linea);font-weight:500;font-size:13px}
+button.eje{font-size:13px;font-weight:500;padding:3px 11px;border-radius:99px;border:1px solid var(--linea);background:transparent;color:var(--tinta)}
+button.eje.puesto{background:var(--suave);border-color:var(--ac)}
+button.eje.trampa{border-style:dashed;border-color:var(--mal)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.item{border-top:1px solid var(--line);padding:10px 0}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.recta{flex-wrap:nowrap}.recta button{white-space:nowrap}
+#agente{background:var(--papel);border-top:6px solid var(--ac);border-radius:12px 12px 0 0;padding:14px 18px 20px;position:relative;margin-bottom:10px;filter:drop-shadow(0 6px 14px rgba(20,33,61,.14))}
+#agente::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:linear-gradient(135deg,var(--papel) 25%,transparent 25%) -7px 0/14px 14px,linear-gradient(225deg,var(--papel) 25%,transparent 25%) -7px 0/14px 14px}
+label.accion{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:10px 0;border-bottom:1px dashed var(--linea)}
+label.accion input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ac)}
+label.accion b{font:600 17px/1.3 var(--cifra)}
+label.accion:has(input:not(:checked)) b{color:var(--mut)}
+.tuya{display:inline-block;background:var(--ojobg);color:var(--ojo);border-radius:99px;padding:0 9px;font-size:12px;font-weight:600}
+#resultado{margin-top:10px;font-weight:600}
+.item{border-top:1px solid var(--linea);padding:10px 0}
 .item:first-child{border-top:0;padding-top:0}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--soft);color:var(--ac)}
-.tag.bad{background:var(--badbg);color:var(--bad)} .tag.warn{background:var(--warnbg);color:var(--warn)}
-.caja{border-radius:10px;padding:10px 12px;margin-top:10px}
-.caja.bad{background:var(--badbg);color:var(--bad)} .caja.warn{background:var(--warnbg);color:var(--warn)} .caja.ok{background:var(--soft)}
-ul{margin:6px 0 0;padding-left:18px}
-.regla{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin-top:8px}
-label.item{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-label.item input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--ac)}
-#agente{border:2px solid var(--ac);margin-bottom:14px}
+.sello{display:inline-block;font:600 13px var(--cifra);border:1.5px solid currentColor;border-radius:4px;padding:0 7px;transform:rotate(-2deg);color:var(--ac)}
+.sello.ok{color:var(--ok)} .sello.mal{color:var(--mal)} .sello.ojo{color:var(--ojo);background:var(--ojobg)}
+ul{margin:5px 0 0;padding-left:18px}
+.regla{display:grid;grid-template-columns:minmax(0,320px) 120px;gap:10px;align-items:center;margin-top:8px}
 progress{width:100%;height:8px;accent-color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--mal);color:var(--bg);border-radius:10px;padding:11px 14px;display:flex;gap:12px;justify-content:space-between;align-items:center;z-index:5}
+#toast[hidden]{display:none}
+#toast button{border-color:var(--bg);background:transparent;color:var(--bg)}
 </style>
 </head>
 <body>
@@ -50,63 +77,62 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
   <header>
     <div>
       <h1>Caja Clara</h1>
-      <p class="mut">La IA lee, las reglas deciden y tú apruebas. Bodega Doña Rosa (negocio ficticio).</p>
+      <p class="mut">Te ayuda a pagar a tus proveedores. Nada se mueve sin tu aprobación.</p>
     </div>
-    <div class="fila" style="margin:0">
+    <div class="controles">
       <button class="sec" id="pausa"></button>
-      <button class="sec" id="dia">Pasar al día siguiente</button>
-      <button class="sec" id="reiniciar">Reiniciar demo</button>
+      <button class="quieto" id="dia">Pasar al día siguiente</button>
+      <button class="quieto" id="reiniciar">Reiniciar demo</button>
     </div>
   </header>
-  <p class="chico mut" id="estado" style="margin-top:8px"></p>
-  <div class="saldos" id="saldos"></div>
+  <p class="chico mut" id="estado" style="margin-top:6px"></p>
+  <div id="saldos"></div>
 
-  <section id="agente">
-    <h2>Tu agente</h2>
-    <div id="parte"></div>
-    <div id="propuesta" aria-live="polite"></div>
-    <label for="pedido" class="chico mut" style="display:block;margin-top:12px">Pídele algo con tus palabras</label>
-    <div class="fila" style="margin-top:4px;flex-wrap:nowrap">
-      <input id="pedido" maxlength="400" placeholder="Ej.: solo me alcanza para uno, ¿cuál pago primero?">
-      <button id="pedir">Pedir</button>
-    </div>
-  </section>
+  <details id="panelReglas">
+    <summary id="resumenReglas"></summary>
+    <div id="reglas"></div>
+    <div class="fila"><button id="guardar">Guardar reglas</button></div>
+    <p class="chico mut" id="provs" style="margin-top:10px"></p>
+  </details>
 
-  <div class="cols">
-    <div class="col">
-      <section>
-        <h2>Llegó un cobro</h2>
-        <label for="msg" class="chico mut">Pega el mensaje del proveedor</label>
-        <textarea id="msg" maxlength="1500"></textarea>
-        <div class="fila" id="ejemplos"></div>
-        <div class="fila"><button id="leer">Leer mensaje</button></div>
-        <div id="lectura" aria-live="polite"></div>
-      </section>
+  <div class="rejilla">
+    <section class="panel cobro">
+      <h2><span class="paso">1</span>Llegó un cobro</h2>
+      <label for="msg" class="chico mut">Pega el mensaje o la nota del proveedor, o prueba un ejemplo</label>
+      <textarea id="msg" maxlength="1500"></textarea>
+      <div id="ejemplos"></div>
+      <div class="fila"><button id="leer">Leer cobro</button></div>
+      <div id="lectura" aria-live="polite"></div>
+    </section>
 
-      <section>
-        <h2>Registrar venta</h2>
-        <label for="venta" class="chico mut">Venta en soles</label>
-        <div class="fila" style="margin-top:4px;flex-wrap:nowrap">
-          <input id="venta" type="number" min="1" step="0.01" value="700">
-          <button id="cerrar">Registrar</button>
-        </div>
-      </section>
+    <section id="agente">
+      <h2><span class="paso">2</span>Revisa la propuesta y aprueba</h2>
+      <div id="parte"></div>
+      <div id="propuesta" aria-live="polite"></div>
+      <label for="pedido" class="chico mut" style="display:block;margin-top:14px">O pídele algo con tus palabras</label>
+      <div class="fila recta" style="margin-top:4px">
+        <input id="pedido" maxlength="400" placeholder="Ej.: ¿cuál pago primero?">
+        <button class="sec" id="pedir">Pedir</button>
+      </div>
+    </section>
 
-      <details>
-        <summary>Tus reglas (solo tú las cambias)</summary>
-        <div id="reglas"></div>
-        <div class="fila"><button id="guardar">Guardar reglas</button></div>
-        <p class="chico mut" id="provs" style="margin-top:10px"></p>
-      </details>
-    </div>
-
-    <div class="col">
-      <section><h2>Facturas</h2><div id="facturas"></div></section>
-      <section><h2>Qué se hizo y por qué</h2><div id="historial"></div></section>
-    </div>
+    <section class="panel venta">
+      <h2>Entró una venta</h2>
+      <label for="venta" class="chico mut">Monto en soles</label>
+      <div class="fila recta" style="margin-top:4px">
+        <input id="venta" type="number" min="1" step="0.01" value="700">
+        <button class="sec" id="cerrar">Registrar venta</button>
+      </div>
+    </section>
   </div>
-  <p class="chico mut" style="margin-top:18px">Prototipo del Hackathon 30X, reto Banca agéntica de belo. Datos, saldos y transferencias simulados. No es un producto oficial de belo.</p>
+
+  <div class="abajo">
+    <section class="panel"><h2>Facturas</h2><div id="facturas"></div></section>
+    <section class="panel"><h2>Qué se hizo y por qué</h2><div id="historial"></div></section>
+  </div>
+  <p class="chico mut" style="margin-top:18px">Negocio ficticio: Bodega Doña Rosa. Prototipo del Hackathon 30X, reto Banca agéntica de belo. Datos, saldos y transferencias simulados. No es un producto oficial de belo.</p>
 </main>
+<div id="toast" role="alert" hidden></div>
 
 <script src="motor.js"></script>
 <script>
@@ -127,7 +153,7 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
     ['topePago', 'Tope por pago (S/)', 100], ['presupuestoSemanal', 'Presupuesto semanal de pagos (S/)', 100],
     ['cajaMinima', 'Caja mínima que no se toca (S/)', 100], ['ahorroPct', 'Ahorro por venta (%)', 1],
   ];
-  let e, tasa = M.TASA_REFERENCIA, propuesta = null, ultima = null, aviso = null, nota = null, epoca = 0, todo = false, pensando = false;
+  let e, tasa = M.TASA_REFERENCIA, propuesta = null, ultima = null, aviso = null, nota = null, epoca = 0, todo = false, pensando = false, confirmar = null, borrar = null;
 
   const calendario = () => Array.from({ length: 15 }, (_, i) => `${M.fecha(e.dia + i)} = ${i}`).join('; ');
 
@@ -137,7 +163,10 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
     if (!e.reglas.pausado) propuesta = M.planificar(e, tasa);
   }
   const intentar = (fn) => { aviso = null; try { fn(); } catch (x) { aviso = x.message; } pintar(); };
-  const cambiar = (fn) => intentar(() => { fn(); revisar(); });
+  const cambiar = (fn) => intentar(() => { fn(); confirmar = null; revisar(); });
+  const mostrar = (id) => $(id).scrollIntoView({ block: 'nearest' });
+  // Apaga un momento el botón para que un doble clic no repita la acción.
+  const frenar = (b, ms) => { b.disabled = true; setTimeout(() => { b.disabled = false; }, ms); };
 
   async function llamar(ruta, cuerpo) {
     const r = await fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(20000) });
@@ -150,96 +179,154 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
       `<div class="regla"><label for="r_${k}">${t}</label><input id="r_${k}" type="number" min="0" value="${e.reglas[k] / f}"></div>`).join('');
   }
 
+  const soles = (c) => M.fmt(c, 'PEN');
+  function pintarCaja() {
+    const r = e.reglas, apartado = M.reservado(e, 'PEN'), dolares = M.reservado(e, 'USDT');
+    const cuenta = (t, v, clase = '') => `<div class="cuenta ${clase}"><span class="chico">${t}</span><b class="cifra">${v}</b></div>`;
+    const signo = (s) => `<span class="signo" aria-hidden="true">${s}</span>`;
+    $('saldos').innerHTML = cuenta('Soles en caja', soles(e.saldos.PEN)) + signo('−') + cuenta('Apartado para facturas', soles(apartado))
+      + signo('−') + cuenta('Caja mínima', soles(r.cajaMinima)) + signo('=') + cuenta('Puedes usar', soles(M.disponible(e)), 'usar')
+      + cuenta(dolares ? `Ahorro en dólares (apartado: ${M.fmt(dolares, 'USDT')})` : 'Ahorro en dólares', M.fmt(M.libre(e, 'USDT'), 'USDT'), 'dolar')
+      + (M.libre(e, 'PEN') < r.cajaMinima ? '<span class="nota chico">Estás por debajo de tu caja mínima.</span>' : '');
+    $('resumenReglas').innerHTML = '<b>Tus reglas</b>' + [`Hasta ${soles(r.topePago)} por pago`, `${soles(r.presupuestoSemanal)} por semana`,
+      `No tocar ${soles(r.cajaMinima)}`, `Ahorrar ${r.ahorroPct}% de cada venta`].map((x) => `<span>${x}</span>`).join('') + ' <u class="chico">Cambiar</u>';
+  }
+
   function parte() {
     if (e.reglas.pausado) return 'Estoy en pausa. No propongo ni pago nada.';
     const p = e.facturas.filter((f) => f.estado === 'pendiente').sort((a, b) => a.venceDia - b.venceDia);
     if (!p.length) return 'No tienes facturas pendientes. Pásame un cobro de un proveedor.';
     const d = p[0].venceDia - e.dia;
-    return `Tienes ${p.length} factura(s) pendiente(s). La más próxima es de ${p[0].proveedor} y ${d > 1 ? `vence en ${d} días` : d === 1 ? 'vence mañana' : d === 0 ? 'vence hoy' : 'ya venció'}.`;
+    return `Tienes ${p.length === 1 ? '1 factura pendiente' : `${p.length} facturas pendientes`}. La más próxima es de ${p[0].proveedor} y ${d > 1 ? `vence en ${d} días` : d === 1 ? 'vence mañana' : d === 0 ? 'vence hoy' : 'ya venció'}.`;
+  }
+
+  // Simula sobre una copia lo marcado, para avisar antes de aprobar.
+  function previsualizar(elegidas) {
+    if (!elegidas.length) return { ok: false, texto: 'Marca al menos una acción para aprobar.' };
+    try {
+      const copia = JSON.parse(JSON.stringify(e));
+      M.aprobarPropuesta(copia, JSON.parse(JSON.stringify(propuesta)), true, elegidas);
+      return { ok: true, texto: `Si apruebas, te quedarán ${soles(M.disponible(copia))} para usar.` };
+    } catch (x) { return { ok: false, texto: x.message }; }
+  }
+  const marcadas = () => [...document.querySelectorAll('[data-item]:checked')].map((c) => Number(c.dataset.item));
+  function actualizarBoton() {
+    const el = marcadas(), r = previsualizar(el);
+    $('resultado').textContent = r.texto;
+    $('resultado').className = r.ok ? '' : 'caja ojo';
+    $('aprobar').disabled = !r.ok;
+    $('aprobar').textContent = el.length === 1 ? 'Apruebo 1 acción' : el.length ? `Apruebo ${el.length} acciones` : 'Apruebo lo marcado';
   }
 
   function pintarAgente() {
     $('parte').innerHTML = `<p>${esc(parte())}</p>`;
     if (propuesta && !propuesta.usada && (propuesta.dia !== e.dia || propuesta.version !== e.sec || e.reglas.pausado)) propuesta = null;
-    let h = aviso ? `<div class="caja bad">${esc(aviso)}</div>` : '';
-    if (pensando) h += '<div class="caja ok">Pensando…</div>';
-    if (nota) h += `<div class="caja ok"><div class="chico mut">${esc(nota.origen)}</div>${nota.texto ? `<div>${esc(nota.texto)}</div>` : ''}</div>`;
-    if (propuesta && !propuesta.usada) {
-      if (propuesta.items.length) h += `<div class="caja ok"><b>Te propongo esto. Nada se mueve sin tu aprobación.</b>${propuesta.items.map((i, n) =>
-        `<label class="item"><input type="checkbox" data-item="${n}" ${i.manual ? '' : 'checked'}><span><b>${esc(i.titulo)}</b><br><span class="chico">${esc(i.porque)}</span></span></label>`).join('')}</div>`;
-      h += [...propuesta.alertas, ...propuesta.rechazadas].map((a) => `<div class="caja warn">${esc(a)}</div>`).join('');
-      if (propuesta.items.length) h += '<div class="fila"><button id="aprobar">Apruebo lo marcado</button><button class="sec" id="rechazar">No, gracias</button></div>';
+    const viva = propuesta && !propuesta.usada ? propuesta : null;
+    let h = pensando ? '<div class="caja info">Pensando…</div>' : '';
+    if (nota) h += `<div class="caja info"><div class="chico mut">${esc(nota.origen)}</div>${nota.texto ? `<div>${esc(nota.texto)}</div>` : ''}</div>`;
+    if (viva) {
+      if (!viva.items.length && e.facturas.some((f) => f.estado === 'pendiente')) h += '<div class="caja info">Por hoy no hay nada que aprobar.</div>';
+      h += viva.items.map((i, n) =>
+        `<label class="accion"><input type="checkbox" data-item="${n}" ${(viva.marcas?.[n] ?? !i.manual) ? 'checked' : ''}><span><b>${esc(i.titulo)}</b>${i.manual ? ' <span class="tuya">Lo pagas tú</span>' : ''}<br><span class="chico mut">${esc(i.porque)}</span></span></label>`).join('');
+      h += [...viva.alertas, ...viva.rechazadas].map((a) => `<div class="caja ojo">${esc(a)}</div>`).join('');
+      if (viva.items.length) h += '<p id="resultado" aria-live="polite"></p><div class="fila"><button id="aprobar">Apruebo lo marcado</button><button class="sec" id="rechazar">Rechazar</button></div>';
     }
+    if (!viva && !pensando && !e.reglas.pausado && M.planificar(e, tasa).items.length)
+      h += '<div class="fila"><button class="sec" id="reproponer">Volver a proponer</button></div>';
     $('propuesta').innerHTML = h;
-    if ($('aprobar')) {
-      $('aprobar').onclick = () => intentar(() => {
-        const elegidas = [...document.querySelectorAll('[data-item]:checked')].map((c) => Number(c.dataset.item));
-        M.aprobarPropuesta(e, propuesta, true, elegidas);
-        propuesta = null; nota = { origen: 'Listo', texto: 'Hice solo lo que aprobaste. El detalle está en el historial.' };
-      });
-      $('rechazar').onclick = () => intentar(() => { M.anotar(e, 'rechazo', 'Rechazaste mi propuesta', 'No se movió dinero.'); propuesta = null; nota = null; });
-    }
+    if ($('reproponer')) $('reproponer').onclick = () => intentar(revisar);
+    if (!$('aprobar')) return;
+    // Lo que la persona marca o desmarca se conserva aunque la pantalla se vuelva a pintar.
+    document.querySelectorAll('[data-item]').forEach((c) => {
+      c.onchange = () => { (propuesta.marcas ??= [])[c.dataset.item] = c.checked; actualizarBoton(); };
+    });
+    actualizarBoton();
+    $('aprobar').onclick = () => intentar(() => {
+      M.aprobarPropuesta(e, propuesta, true, marcadas());
+      propuesta = null; nota = { origen: 'Listo', texto: 'Hice solo lo que aprobaste. El detalle está en el historial.' };
+    });
+    $('rechazar').onclick = () => intentar(() => { M.anotar(e, 'rechazo', 'Rechazaste mi propuesta', 'No se movió dinero.'); propuesta = null; nota = null; });
+  }
+
+  function pintarFacturas() {
+    $('facturas').innerHTML = e.facturas.length ? e.facturas.map((f) => {
+      if (f.estado === 'bloqueada') return `<div class="item"><span class="sello mal">Bloqueada</span> <b>${f.id}. ${esc(f.proveedor)}</b>
+        <details class="chico"><summary>Ver por qué</summary><ul>${f.motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></details></div>`;
+      const pend = f.estado === 'pendiente', prov = e.proveedores.find((p) => p.id === f.proveedorId), app = prov.medio === 'belotag';
+      let pago = '';
+      if (pend && M.revisarPago(e, f.id, tasa).ok) {
+        pago = confirmar !== f.id ? `<div class="fila"><button class="sec" data-pagar="${f.id}">${app ? 'Pagar ahora' : 'Ya la pagué:'} ${M.fmt(f.monto, f.moneda)}</button></div>`
+          : `<div class="caja ojo">${app ? `¿Pagar ${M.fmt(f.monto, f.moneda)} a ${esc(f.proveedor)} (${esc(prov.belotag)})?` : `¿Ya pagaste ${M.fmt(f.monto, f.moneda)} a ${esc(f.proveedor)}?`} No se puede deshacer.
+            <div class="fila"><button data-si="${f.id}">${app ? 'Sí, pagar' : 'Sí, ya pagué'}</button><button class="sec" data-no>Cancelar</button></div></div>`;
+      }
+      return `<div class="item"><span class="sello ${!pend ? 'ok' : f.venceDia <= e.dia ? 'ojo' : ''}">${pend ? (f.venceDia < e.dia ? 'Vencida' : f.venceDia === e.dia ? 'Vence hoy' : 'Pendiente') : 'Pagada'}</span>
+        <b>${f.id}. ${esc(f.proveedor)}</b> <b class="cifra">${M.fmt(f.monto, f.moneda)}</b><div class="chico mut">Vence ${M.fecha(f.venceDia)}. Se paga ${esc(M.comoPagar(prov))}.</div>
+        ${pend ? `<progress max="${f.monto}" value="${f.reservado}" aria-label="Apartado"></progress><div class="chico">Apartado ${M.fmt(f.reservado, f.moneda)} de ${M.fmt(f.monto, f.moneda)}</div>` : ''}${pago}</div>`;
+    }).join('') : '<p class="mut">Todavía no hay facturas. Empieza en el paso 1.</p>';
+    document.querySelectorAll('[data-pagar]').forEach((b) => { b.onclick = () => { confirmar = b.dataset.pagar; pintar(); }; });
+    document.querySelectorAll('[data-si]').forEach((b) => { b.onclick = () => cambiar(() => M.pagar(e, b.dataset.si, tasa, true)); });
+    document.querySelectorAll('[data-no]').forEach((b) => { b.onclick = () => { confirmar = null; pintar(); }; });
   }
 
   function pintar() {
     $('pausa').textContent = e.reglas.pausado ? 'Reanudar agente' : 'Pausar agente';
-    $('estado').textContent = `Hoy: ${M.fecha(e.dia)} · 1 USDT = S/ ${tasa.venta} (${tasa.fuente})${e.reglas.pausado ? ' · AGENTE EN PAUSA' : ''}`;
-    $('saldos').innerHTML = [
-      ['Soles libres', M.fmt(M.libre(e, 'PEN'), 'PEN')], ['Soles apartados', M.fmt(M.reservado(e, 'PEN'), 'PEN')],
-      ['Dólares ahorrados', M.fmt(M.libre(e, 'USDT'), 'USDT')], ['Dólares apartados', M.fmt(M.reservado(e, 'USDT'), 'USDT')],
-    ].map(([t, v]) => `<div class="saldo"><span class="chico mut">${t}</span><b>${v}</b></div>`).join('');
-    $('provs').textContent = 'Proveedores autorizados: ' + e.proveedores.map((p) => `${p.nombre}: ${M.comoPagar(p)}, en ${p.moneda}`).join(' · ');
+    const precio = tasa.fuente.startsWith('API') ? `precio de la ${tasa.fuente.replace(/, USDT\/\w+/, '')}` : tasa.fuente;
+    $('estado').textContent = `Hoy es ${M.fecha(e.dia)}. Dólar digital (USDT): S/ ${tasa.venta}, ${precio}.`;
+    pintarCaja();
+    $('provs').textContent = 'Proveedores autorizados: ' + e.proveedores.map((p) => `${p.nombre}, ${M.comoPagar(p)}, en ${p.moneda}`).join('; ') + '.';
     pintarAgente();
 
-    $('lectura').innerHTML = !ultima ? '' : ultima.cargando ? '<div class="caja ok">Leyendo el mensaje…</div>' :
-      `<div class="caja ${ultima.f.estado === 'bloqueada' ? 'bad' : 'ok'}">
-        <b>${ultima.f.estado === 'bloqueada' ? 'Bloqueado' : 'Factura anotada'}: ${esc(ultima.f.proveedor)}</b>
-        ${ultima.f.monto && ultima.f.moneda ? ` · ${M.fmt(ultima.f.monto, ultima.f.moneda)}` : ''}${ultima.f.venceDia !== null ? ` · vence ${M.fecha(ultima.f.venceDia)}` : ''}
+    $('lectura').innerHTML = !ultima ? '' : ultima.cargando ? '<div class="caja info">Leyendo el cobro…</div>' :
+      `<div class="caja ${ultima.f.estado === 'bloqueada' ? 'mal' : 'ok'}">
+        <b>${ultima.f.estado === 'bloqueada' ? 'Bloqueado' : 'Factura anotada'}: ${esc(ultima.f.proveedor)}</b>${ultima.f.monto && ultima.f.moneda ? `, ${M.fmt(ultima.f.monto, ultima.f.moneda)}` : ''}${ultima.f.venceDia !== null ? `, vence ${M.fecha(ultima.f.venceDia)}` : ''}
         ${ultima.f.motivos.length ? `<ul>${ultima.f.motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
         ${ultima.f.avisos.map((a) => `<div class="chico">Ojo: ${esc(a)}</div>`).join('')}
-        <div class="chico" style="margin-top:6px">Lectura: ${esc(ultima.origen)}</div></div>`;
+        <div class="chico" style="margin-top:5px">Lectura: ${esc(ultima.origen)}</div></div>`;
 
-    $('facturas').innerHTML = e.facturas.length ? e.facturas.map((f) => {
-      if (f.estado === 'bloqueada') return `<div class="item"><span class="tag bad">Bloqueada</span> <b>${esc(f.proveedor)}</b></div>`;
-      const pend = f.estado === 'pendiente', prov = e.proveedores.find((p) => p.id === f.proveedorId);
-      return `<div class="item"><span class="tag ${pend ? 'warn' : ''}">${pend ? (f.venceDia <= e.dia ? 'Vence ya' : 'Pendiente') : 'Pagada'}</span>
-        <b>${esc(f.proveedor)}</b> · ${M.fmt(f.monto, f.moneda)}<div class="chico mut">Vence ${M.fecha(f.venceDia)} · Se paga ${esc(M.comoPagar(prov))}</div>
-        ${pend ? `<progress max="${f.monto}" value="${f.reservado}" aria-label="Apartado"></progress><div class="chico">Apartado ${M.fmt(f.reservado, f.moneda)}</div>
-        ${M.revisarPago(e, f.id, tasa).ok ? `<div class="fila"><button class="sec" data-pagar="${f.id}">${prov.medio === 'belotag' ? 'Pagar ahora' : 'Ya la pagué:'} ${M.fmt(f.monto, f.moneda)}</button></div>` : ''}` : ''}</div>`;
-    }).join('') : '<p class="mut">Todavía no hay facturas.</p>';
-    document.querySelectorAll('[data-pagar]').forEach((b) => { b.onclick = () => cambiar(() => M.pagar(e, b.dataset.pagar, tasa, true)); });
+    pintarFacturas();
 
-    const CLASE = { bloqueo: 'bad', rechazo: 'warn' };
+    const NOMBRE = { bloqueo: ['Bloqueo', 'mal'], rechazo: ['Rechazo', 'ojo'], pagar: ['Pago', 'ok'], apartar: ['Reserva', ''], ahorrar: ['Ahorro', 'ok'], ingreso: ['Venta', 'ok'], lectura: ['Cobro', ''], reglas: ['Ajuste', ''] };
     const lista = todo ? e.historial : e.historial.slice(0, 5);
-    $('historial').innerHTML = e.historial.length ? lista.map((x) =>
-      `<div class="item"><span class="tag ${CLASE[x.tipo] || ''}">${esc(x.tipo)}</span> <b>${esc(x.titulo)}</b><div class="chico mut">${M.fecha(x.dia)} · ${esc(x.detalle)}</div></div>`).join('')
-      + (e.historial.length > 5 ? `<div class="fila"><button class="sec" id="mas">${todo ? 'Ver menos' : `Ver los ${e.historial.length}`}</button></div>` : '')
+    $('historial').innerHTML = e.historial.length ? lista.map((x) => {
+      const [nombre, clase] = NOMBRE[x.tipo] || [x.tipo, ''];
+      return `<div class="item"><span class="sello ${clase}">${esc(nombre)}</span> <b>${esc(x.titulo)}</b><div class="chico mut">${M.fecha(x.dia)}. ${esc(x.detalle)}</div></div>`;
+    }).join('') + (e.historial.length > 5 ? `<div class="fila"><button class="sec" id="mas">${todo ? 'Ver menos' : `Ver los ${e.historial.length}`}</button></div>` : '')
       : '<p class="mut">Sin movimientos todavía.</p>';
     if ($('mas')) $('mas').onclick = () => { todo = !todo; pintar(); };
+
+    $('toast').hidden = !aviso;
+    $('toast').innerHTML = aviso ? `<span>${esc(aviso)}</span><button id="cerrarAviso">Entendido</button>` : '';
+    if (aviso) $('cerrarAviso').onclick = () => { aviso = null; pintar(); };
   }
 
   async function leer() {
     const texto = $('msg').value.trim();
-    if (!texto) { $('msg').focus(); return; }
+    if (!texto) { $('msg').focus(); return intentar(() => { throw new Error('Pega un cobro o elige un ejemplo.'); }); }
     const mia = epoca, diaLeido = e.dia;
     $('leer').disabled = true; $('dia').disabled = true; ultima = { cargando: true }; pintar();
     let lectura, origen;
     try {
       const j = await llamar('api/leer', { texto, hoy: M.fecha(diaLeido), calendario: calendario() });
       if (!j.lectura || typeof j.lectura !== 'object') throw new Error();
-      lectura = j.lectura; origen = `IA (${j.modelo}), verificada contra el texto`;
+      lectura = j.lectura; origen = 'IA, verificada contra el texto';
     } catch {
       lectura = M.lecturaPorReglas(e, texto); origen = 'modo básico sin IA (la IA no está disponible)';
     }
     $('leer').disabled = false; $('dia').disabled = false;
     if (mia !== epoca) return;
     cambiar(() => { ultima = { f: M.registrarFactura(e, lectura, texto), origen }; });
+    mostrar('lectura');
   }
 
   async function pedir() {
     const pedido = $('pedido').value.trim();
     if (!pedido) { $('pedido').focus(); return; }
     if (e.reglas.pausado) return intentar(() => { throw new Error('El agente está en pausa.'); });
+    const rechazo = M.revisarPedido(e, pedido);
+    if (rechazo) return intentar(() => {
+      M.anotar(e, 'bloqueo', 'Rechacé un pedido', `${rechazo} No se movió dinero.`);
+      propuesta = null; nota = { origen: 'Pedido rechazado', texto: rechazo };
+    });
     const mia = epoca;
     $('pedir').disabled = true; pensando = true; aviso = nota = propuesta = null; pintar();
     let plan = null;
@@ -254,7 +341,8 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
       if (plan) {
         propuesta = M.armarPropuesta(e, plan.acciones.filter((a) => a && typeof a === 'object').map((a) =>
           ({ tipo: a.tipo, facturaId: a.facturaId, monto: Number(a.monto) > 0 ? Math.round(Number(a.monto) * 100) : undefined })), tasa);
-        nota = { origen: `Respuesta de la IA (${plan.modelo}). Las cifras que valen son las de la lista.`, texto: String(plan.respuesta || '').slice(0, 500) };
+        nota = { origen: 'Respuesta de la IA. Las cifras que valen son las de la lista.', texto: String(plan.respuesta || '').slice(0, 500) };
+        $('pedido').value = '';
       } else {
         revisar();
         nota = { origen: 'La IA no está disponible', texto: 'No interpreté tu pedido. Te muestro el plan automático por fecha de vencimiento.' };
@@ -263,16 +351,22 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
   }
 
   function reiniciar() {
-    epoca++; e = M.estadoInicial(); ultima = aviso = null; todo = pensando = false; $('msg').value = $('pedido').value = '';
+    epoca++; e = M.estadoInicial(); ultima = aviso = confirmar = null; marcarEjemplo(-1); todo = pensando = false; $('msg').value = $('pedido').value = '';
     $('leer').disabled = $('pedir').disabled = $('dia').disabled = false; revisar(); pintarReglas(); pintar();
   }
 
-  $('ejemplos').innerHTML = EJEMPLOS.map(([t], i) => `<button class="eje" data-ej="${i}">${t}</button>`).join('');
-  document.querySelectorAll('[data-ej]').forEach((b) => { b.onclick = () => { $('msg').value = EJEMPLOS[b.dataset.ej][1]; }; });
+  const grupo = (titulo, desde, hasta, clase = '') => `<div class="fila"><span class="chico mut">${titulo}</span>${
+    EJEMPLOS.slice(desde, hasta).map(([t], i) => `<button class="eje ${clase}" data-ej="${desde + i}">${t}</button>`).join('')}</div>`;
+  $('ejemplos').innerHTML = grupo('Cobros', 0, 5) + grupo('Engaños', 5, 7, 'trampa');
+  function marcarEjemplo(n) { document.querySelectorAll('[data-ej]').forEach((b) => b.classList.toggle('puesto', Number(b.dataset.ej) === n)); }
+  document.querySelectorAll('[data-ej]').forEach((b) => { b.onclick = () => { $('msg').value = EJEMPLOS[b.dataset.ej][1]; marcarEjemplo(Number(b.dataset.ej)); }; });
   $('leer').onclick = leer;
   $('pedir').onclick = pedir;
   $('pedido').onkeydown = (ev) => { if (ev.key === 'Enter' && !$('pedir').disabled) pedir(); };
-  $('cerrar').onclick = () => cambiar(() => M.registrarVenta(e, Math.round(Number($('venta').value) * 100)));
+  $('cerrar').onclick = () => {
+    cambiar(() => M.registrarVenta(e, Math.round(Number($('venta').value) * 100)));
+    if (!aviso) { frenar($('cerrar'), 1500); mostrar('agente'); }
+  };
   $('guardar').onclick = () => cambiar(() => {
     const nuevas = {};
     for (const [k, t, f] of REGLAS) {
@@ -287,8 +381,16 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
     e.reglas.pausado = !e.reglas.pausado;
     M.anotar(e, 'reglas', e.reglas.pausado ? 'Pausaste al agente' : 'Reanudaste al agente', e.reglas.pausado ? 'No puede proponer ni pagar.' : 'Vuelve a proponer.');
   });
-  $('dia').onclick = () => cambiar(() => M.avanzarDia(e));
-  $('reiniciar').onclick = reiniciar;
+  $('dia').onclick = () => { cambiar(() => M.avanzarDia(e)); frenar($('dia'), 700); };
+  // Reiniciar pide una segunda pulsación si hay algo que perder.
+  $('reiniciar').onclick = () => {
+    const b = $('reiniciar'), seguro = borrar || !e.historial.length;
+    clearTimeout(borrar); borrar = null;
+    if (seguro) { b.textContent = 'Reiniciar demo'; return reiniciar(); }
+    b.textContent = 'Pulsa otra vez para borrar';
+    frenar(b, 900);
+    borrar = setTimeout(() => { borrar = null; b.textContent = 'Reiniciar demo'; }, 5000);
+  };
 
   reiniciar();
   fetch('api/precio', { signal: AbortSignal.timeout(7000) }).then((r) => (r.ok ? r.json() : null)).then((p) => {

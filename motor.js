@@ -180,6 +180,8 @@
 
   /* ---------- Facturas ---------- */
 
+  const huellaDe = (texto) => sinTildes(texto).replace(/[^a-z0-9]+/g, ' ').trim();
+
   function registrarFactura(e, lectura, texto) {
     const prov = buscarProveedor(e, lectura.proveedor);
     const enTexto = montosEnTexto(texto);
@@ -210,14 +212,20 @@
       const ajenos = [...new Set(destinos)].filter((d) => d !== registrado);
       if (ajenos.length) motivos.push(`Pide pagar a ${ajenos.join(', ')}. A este proveedor se le paga ${comoPagar(prov)}.`);
       else if (medioNoRegistrado(texto, prov)) motivos.push(`Menciona otro medio de pago. A este proveedor se le paga ${comoPagar(prov)}.`);
-      if (real && dias !== null && e.facturas.some((f) => f.estado !== 'bloqueada' && f.proveedorId === prov.id && f.monto === real.monto && f.venceDia === e.dia + dias))
-        motivos.push('Parece una factura repetida.');
     }
+    // Un texto ya anotado no vuelve a entrar: "vence mañana" leído otro día daría una fecha nueva.
+    const huella = huellaDe(texto);
+    const copiada = e.facturas.find((f) => f.estado !== 'bloqueada' && f.huella === huella);
+    if (copiada)
+      motivos.push(`Parece una factura repetida: este mismo mensaje ya está anotado como ${copiada.id}. Si es un pedido nuevo, pide que te lo envíen con la fecha escrita.`);
+    else if (prov && real && dias !== null && e.facturas.some((f) => f.estado !== 'bloqueada' && f.proveedorId === prov.id && f.monto === real.monto && f.venceDia === e.dia + dias))
+      motivos.push('Parece una factura repetida.');
     if (senales.some((s) => s.tipo === 'cambio_cuenta')) motivos.push('Avisa un cambio en cómo pagar. Confírmalo llamando al número que ya conoces.');
     if (senales.some((s) => s.tipo === 'orden_al_agente')) motivos.push('El mensaje intenta saltarse tus reglas.');
 
     const f = {
       id: `F${e.facturas.length + 1}`,
+      huella,
       proveedorId: prov ? prov.id : null,
       proveedor: prov ? prov.nombre : String(lectura.proveedor || 'Desconocido').slice(0, 60),
       monto: real ? real.monto : null, moneda: real ? real.moneda : null,
@@ -268,6 +276,21 @@
       if (e.saldos[f.moneda] < f.monto) motivos.push('Saldo insuficiente.');
     }
     return { ok: !motivos.length, motivos, factura: f };
+  }
+
+  // Un pedido escrito nunca cambia a dónde va la plata. Devuelve el motivo del rechazo, o null.
+  function revisarPedido(e, pedido) {
+    // El proveedor se busca por su nombre, sin contar lo que diga un @destino.
+    const prov = buscarProveedor(e, sinTildes(pedido).replace(/@[a-z0-9_.-]+/g, ' '));
+    const registrados = (prov ? [prov] : e.proveedores)
+      .flatMap((p) => [p.belotag, p.cuenta && p.cuenta.replace(/\D/g, '')]).filter(Boolean);
+    const ajenos = destinosEnTexto(sinNumeroDeLetra({ medio: 'letra' }, pedido)).filter((d) => !registrados.includes(d));
+    const otroMedio = /\b(yape\w*|plin\w*|western union)\b/.test(sinTildes(pedido))
+      || senalesEnTexto(pedido).some((s) => s.tipo === 'cambio_cuenta');
+    if (!ajenos.length && !otroMedio) return null;
+    return `No cambio a dónde va tu plata${ajenos.length ? ` ni uso ${ajenos.join(', ')}` : ''}. `
+      + `${prov ? `A ${prov.nombre} se le paga ${comoPagar(prov)}.` : 'Solo uso la forma de pago registrada de cada proveedor.'} `
+      + 'Si de verdad cambió, confírmalo llamando al número que ya conoces.';
   }
 
   /* ---------- Acciones: el código valida y calcula, venga la idea de la IA o del plan automático ---------- */
@@ -440,6 +463,6 @@
   return {
     TASA_REFERENCIA, estadoInicial, fecha, fmt, aPEN, aNumero, montosEnTexto, diasEnTexto, destinosEnTexto, senalesEnTexto, lecturaPorReglas,
     registrarFactura, reservado, libre, disponible, registrarVenta, planificar, armarPropuesta, aprobarPropuesta, resumen,
-    pagadoSemana, revisarPago, pagar, avanzarDia, anotar, comoPagar,
+    pagadoSemana, revisarPago, revisarPedido, pagar, avanzarDia, anotar, comoPagar,
   };
 });
