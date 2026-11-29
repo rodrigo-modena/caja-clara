@@ -101,7 +101,7 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
       <label for="msg" class="chico mut">Pega el mensaje o la nota del proveedor, o prueba un ejemplo</label>
       <textarea id="msg" maxlength="1500"></textarea>
       <div id="ejemplos"></div>
-      <div class="fila"><button id="leer">Leer cobro</button></div>
+      <div class="fila"><button id="leer">Leer cobro</button><button class="quieto" id="limpiar">Borrar mensaje</button></div>
       <div id="lectura" aria-live="polite"></div>
     </section>
 
@@ -315,6 +315,8 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
     $('leer').disabled = false; $('dia').disabled = false;
     if (mia !== epoca) return;
     cambiar(() => { ultima = { f: M.registrarFactura(e, lectura, texto), origen }; });
+    // Anotada: el cuadro queda libre para el siguiente. Bloqueada: el texto queda para revisarlo.
+    if (ultima.f && ultima.f.estado !== 'bloqueada' && $('msg').value.trim() === texto) limpiar();
     mostrar('lectura');
   }
 
@@ -360,6 +362,8 @@ progress{width:100%;height:8px;accent-color:var(--ac)}
   $('ejemplos').innerHTML = grupo('Cobros', 0, 5) + grupo('Engaños', 5, 7, 'trampa');
   function marcarEjemplo(n) { document.querySelectorAll('[data-ej]').forEach((b) => b.classList.toggle('puesto', Number(b.dataset.ej) === n)); }
   document.querySelectorAll('[data-ej]').forEach((b) => { b.onclick = () => { $('msg').value = EJEMPLOS[b.dataset.ej][1]; marcarEjemplo(Number(b.dataset.ej)); }; });
+  function limpiar() { $('msg').value = ''; marcarEjemplo(-1); }
+  $('limpiar').onclick = () => { limpiar(); $('msg').focus(); };
   $('leer').onclick = leer;
   $('pedir').onclick = pedir;
   $('pedido').onkeydown = (ev) => { if (ev.key === 'Enter' && !$('pedir').disabled) pedir(); };
